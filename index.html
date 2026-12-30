@@ -360,7 +360,6 @@
 .air-mode button.cur{background:#2f8fe6;color:#fff}
 @media(max-width:350px){.arc-air .arc-btns .btn{font-size:12px;padding:9px 1px}}
 .arc-air .rc-courses button:last-child:nth-child(odd){grid-column:1/-1}
-.air-gfx{margin-top:-2px}.air-gfx button{padding:7px 4px;font-size:13px}.air-gfx button.cur{background:#33405e}.air-gfx button[disabled]{opacity:.4}
 </style></head>
 <body data-theme="wood">
 <div class="wrap">
@@ -1475,7 +1474,7 @@ style="display:none;">🔀 순서 정하기</button>
 <li>🌉 <strong>노을 한강</strong>에서는 다리 밑을 지나고, 큰 구름을 뚫고, 🌈 <strong>무지개 분수</strong>를 통과하면 슈웅~ 빨라져요. 다리에는 부딪히지 않게 조심!</li>
 <li>🏆 <strong>1등 ★3 · 2등 ★2 · 3등 ★1</strong>, 3등 안에 들면 다음 코스가 열려요. 코스는 🏝️ 섬 바다 · 🏜️ 붉은 협곡 · 🏔️ 눈꽃 산맥 · 🌃 반짝 밤 도시 · 🌉 노을 한강(처음부터 열려 있어요). 반투명 비행기는 <strong>내 최고 기록 유령</strong>이에요.</li>
 <li>⭐ <strong>자유 비행</strong>: 경쟁 없이 마음껏 날며 <strong>별 30개</strong>를 찾아요. 다섯 곳 모두 처음부터 갈 수 있고, 위쪽 노란 화살표가 가장 가까운 별을 알려 줘요. 키보드는 방향키 · 스페이스(부스터/아이템) · Z(회전) · Esc(멈춤).</li>
-<li>📷 <strong>그림 버전 / 실사 버전</strong>: 시작 화면에서 골라요. 실사 버전은 제트기 · 물에 비친 도시 · 노을빛이 나오고, 기기가 느려지면 화질을 저절로 낮춰요. 기록과 별은 두 버전이 같이 써요.</li>
+<li>📷 기기가 느려지면 화질을 저절로 낮춰서 부드럽게 날 수 있게 해요.</li>
 </ul>
 </div>
 <div class="rules-block" data-rules="ball2box">
@@ -9276,7 +9275,7 @@ const AirRace=(function(){
   function glInit(){
     if(gl || noGL) return !!gl;
     if(!glc){ glc = document.createElement('canvas'); glc.addEventListener('webglcontextlost', e=>{ e.preventDefault(); gl = null; prog = null; bufs = {}; sceneOf = -1; RP = FX = null; fbo = {}; texH = {}; noGL = true; if(phase === 'race' || phase === 'count' || phase === 'free') pause(); }); glc.addEventListener('webglcontextrestored', ()=>{ noGL = false; if(ui && P) draw(); }); }
-    const o = { alpha:false, antialias:true, depth:true, powerPreference:'high-performance' }; gl = glc.getContext('webgl2', o); gl2 = !!gl; if(!gl) gl = glc.getContext('webgl', o) || glc.getContext('experimental-webgl', o);
+    const o = { alpha:false, antialias:true, depth:true, powerPreference:'high-performance' }; gl = glc.getContext('webgl2', o); gl2 = !!gl; real = gl2 && !realBad; if(!gl) gl = glc.getContext('webgl', o) || glc.getContext('experimental-webgl', o);
     if(!gl){ noGL = true; return false; }
     const sh = (t, s)=>{ const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
     prog = gl.createProgram();
@@ -9300,7 +9299,10 @@ const AirRace=(function(){
   /* ── 준비 ── */
   /* ══ 98-83차 — 전신 조종사(3D) · 실사 버전 렌더러(WebGL2) ══ */
   let realBad = false, real = false, gl2 = false, RP = null, CP = null, FX = null, fbo = {}, texN = null, texH = {}, quality = 2, seenReal = false;
-  const GFX_KEY = 'daeguk:air:gfx'; try{ real = localStorage.getItem(GFX_KEY) === 'real'; }catch(e){} if(real) scale = 1.75;
+  // 화면은 실사 한 가지. 예전 그림 화면은 WebGL2 가 없는 기기에서만 비상용으로 씀
+  // 느린 기기에서 낮춘 화질을 7일 기억(매번 버벅이며 다시 낮추지 않게)
+  const PERF_KEY = 'daeguk:air:perf'; scale = 1.75; try{ localStorage.removeItem('daeguk:air:gfx'); const o = JSON.parse(localStorage.getItem(PERF_KEY) || 'null'); if(o && Date.now() - o.t < 6048e5 && o.s >= .8 && o.s <= 1.75 && o.q >= 0 && o.q <= 2){ scale = +o.s; quality = o.q | 0; } }catch(e){}
+  const perfSave = ()=>{ try{ localStorage.setItem(PERF_KEY, JSON.stringify({ s:scale, q:quality, t:Date.now() })); }catch(e){} };
   // 실사 팔레트(선형 색): 해 높이 · 햇빛 · 하늘 꼭대기 · 지평선(해 쪽/반대쪽) · 안개 짙기 · 창문 불빛 비율
   const RL = {
     sea:{ el:.5, sun:[2.5, 2.25, 1.85], zen:[.09, .25, .62], hz:[.62, .8, .95], aw:[.42, .62, .84], fog:.0009, lit:0, water:[.015, .16, .2], gr:[1, 1, 1] },
@@ -9612,7 +9614,7 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D T,B,B2;uniform floa
   const rollA = r=>r.rollT > 0 ? (1 - r.rollT / .7) * Math.PI * 2 * (r.rollD || 1) : 0;
   function drawGL(){
     if(!glInit()) return false; const w = Math.round(W * scale), h = Math.round(H * scale); if(glc.width !== w || glc.height !== h){ glc.width = w; glc.height = h; }
-    if(real){ try{ if(drawReal(w, h)) return true; }catch(e){ console.error(e); } real = false; realBad = true; pop('실사 버전이 안 되는 기기예요'); sceneOf = -1; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.DEPTH_TEST); [0, 1, 2].forEach(i=>gl.enableVertexAttribArray(i)); }
+    if(real){ try{ if(drawReal(w, h)) return true; }catch(e){ console.error(e); } real = false; realBad = true; scale = 1.5; sceneOf = -1; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.DEPTH_TEST); [0, 1, 2].forEach(i=>gl.enableVertexAttribArray(i)); }
     gl.useProgram(prog); U = UC;
     if(sceneOf !== cur + 'c'){ put('scene', sceneMesh(T)); put('sky', skyMesh()); sceneOf = cur + 'c'; }
     camera(); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(U.V, false, VP); gl.uniform3fv(U.E, eye); const el = th.el || .42, S = [Math.sin(1.2) * Math.cos(el), Math.sin(el), Math.cos(1.2) * Math.cos(el)], me0 = pose().p, cd = T.cloud ? hyp(T.cloud.p[0] - me0[0], (T.cloud.p[1] - me0[1]) * 1.8, T.cloud.p[2] - me0[2]) : 999, ink = T.cloud ? ss(46, 24, cd) : 0, fogc = rgb(th.fog).map((v, i)=>lerp(v, [1, .86, .76][i], ink)); inCloud = ink; gl.uniform3fv(U.L, norm(th.el ? [S[0], .5, S[2]] : [.55, .7, .3])); gl.uniform3fv(U.S, S); gl.uniform3fv(U.lc, th.lc || WHITE); gl.uniform3fv(U.top, rgb(th.sky[0])); gl.uniform3fv(U.sunc, rgb(th.sun)); gl.uniform1f(U.gl, crs.id === 'city' ? .35 : th.el ? 1 : .6); gl.uniform1f(U.fr, lerp(th.el ? 120 : 170, 2, ink)); gl.uniform1f(U.ff, lerp(th.el ? 560 : 640, 85, ink)); gl.uniform3fv(U.fog2, ink > 0 ? rgb(th.fog2 || th.fog).map((v, i)=>lerp(v, fogc[i], ink)) : rgb(th.fog2 || th.fog)); gl.uniform1f(U.amb, th.amb); gl.uniform1f(U.t, tm); gl.uniform3fv(U.fog, fogc);
@@ -9702,19 +9704,17 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D T,B,B2;uniform floa
     document.addEventListener('visibilitychange', ()=>{ if(document.hidden) pause(); }); window.addEventListener('resize', ()=>{ if(ui && P && !loop && G === api) draw(); });
     ui.tip.innerHTML = '비행기는 <b>저절로 앞으로</b> 날아요. 화면을 <b>누른 채 끌면</b> 그쪽으로 움직여요(위로 끌면 위로!). <b>⭕ 링</b>을 지나면 슈웅~ 빨라지고 <b>5개 연속</b>이면 크게 부스트. <b>내려가면 빨라지고 올라가면 느려져요</b>. 땅이나 바다에 <b>낮게</b> 날면 ⭐ 보너스! <b>⭐ 8개</b>마다 🚀 부스터 +1. 기둥 · 풍선 · 먹구름은 피하거나 <b>🌀 회전</b>으로 통과해요. <b>자유 비행</b>은 경쟁 없이 별 30개를 모아요. (키보드 방향키 · 스페이스 부스터/아이템 · Z 회전 · Esc 멈춤)';
   }
-  function run(){ const my = ++gen; if(loop) loop.stop(); acc = 0; let av = 16; loop = arcLoop(dt=>{ if(my !== gen) return; acc += dt; let n = 0; while(acc >= STEP && n++ < 4){ acc -= STEP; update(STEP); if(my !== gen) return; } if(acc > STEP * 4) acc = 0; draw(); if(dt > 0){ av += (dt * 1000 - av) * .04; if(av > 27 && (scale > .8 || (real && quality)) && ++slowN > 50){ if(real && scale <= 1.05 && quality) quality--; else scale = Math.max(.8, scale - .25); slowN = 0; av = 16; } else if(av < 22) slowN = 0; } }); }
+  function run(){ const my = ++gen; if(loop) loop.stop(); acc = 0; let av = 16; loop = arcLoop(dt=>{ if(my !== gen) return; acc += dt; let n = 0; while(acc >= STEP && n++ < 4){ acc -= STEP; update(STEP); if(my !== gen) return; } if(acc > STEP * 4) acc = 0; draw(); if(dt > 0){ av += (dt * 1000 - av) * .04; if(av > 27 && (scale > .8 || (real && quality)) && (slowN += av > 45 ? 3 : 1) > 50){ if(real && scale <= 1.05 && quality) quality--; else scale = Math.max(.8, scale - .25); perfSave(); slowN = 0; av = 16; } else if(av < 22) slowN = 0; } }); }
   function reset(){ build(); arcEnsureWho(); if(loop){ loop.stop(); loop = null; } gen++; if(!unlocked(arcWho, cur)) cur = 0; showSelect(); }
   function showSelect(){
     if(loop){ loop.stop(); loop = null; } gen++; phase = 'select'; arcPlaying(ui, false); if(!free && !unlocked(arcWho, cur)) cur = 0; setup(cur); glInit();
-    const pr = progOf(arcWho); let g = '<div class="air-mode"><button type="button" data-f="0"' + (free ? '' : ' class="cur"') + '>🏁 경주</button><button type="button" data-f="1"' + (free ? ' class="cur"' : '') + '>⭐ 자유 비행</button></div><div class="air-mode air-gfx"><button type="button" data-g="0"' + (real ? '' : ' class="cur"') + '>🎨 그림 버전</button><button type="button" data-g="1"' + (real ? ' class="cur"' : '') + (gl2 && !realBad ? '' : ' disabled') + '>' + (realBad ? '📷 실사(지원 안 됨)' : '📷 실사 버전') + '</button></div><div class="rc-courses">';
+    const pr = progOf(arcWho); let g = '<div class="air-mode"><button type="button" data-f="0"' + (free ? '' : ' class="cur"') + '>🏁 경주</button><button type="button" data-f="1"' + (free ? ' class="cur"' : '') + '>⭐ 자유 비행</button></div><div class="rc-courses">';
     COURSES.forEach((co, i)=>{ const ok = free || unlocked(arcWho, i), b = arcBest('air', sub(i), arcWho), st = pr[i] | 0; g += '<button type="button" data-i="' + i + '"' + (ok ? '' : ' disabled') + (i === cur && ok ? ' class="cur"' : '') + '><span class="ico">' + (ok ? co.ico : '🔒') + '</span><b>' + (i + 1) + '. ' + co.name + '</b><small>' + (!ok ? '앞 코스 3등 안에 들면 열려요' : free ? '별 30개 · ⏱ ' + fmt(b) : (st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆') + ' · 🏁 ' + fmt(b)) + '</small></button>'; }); g += '</div>';
     if(!glInit()){ arcOverlay(ui, '<h3>✈️ 하하 에어레이스</h3><p class="arc-sub">이 기기에서는 3D 화면을 켤 수 없어요.<br>브라우저를 새로 열거나 다른 기기에서 해 주세요.</p>'); paintSide(); return; }
     arcOverlay(ui, '<h3>✈️ 하하 에어레이스</h3><p class="arc-sub">' + (free ? '경쟁 없이 훨훨! 숨은 <b>별 30개</b>를 찾아요' : '가족 5명이 <b>2바퀴</b> 공중 경주! 1등 ★3 · 2등 ★2 · 3등 ★1') + '</p>' + g);
-    ui.over.querySelectorAll('.air-gfx button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); b.textContent = '⏳ 준비 중…'; setTimeout(()=>{ if(phase !== 'select') return; setGfx(b.dataset.g === '1'); showSelect(); }, 40); }));
-    ui.over.querySelectorAll('.air-mode:not(.air-gfx) button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); free = b.dataset.f === '1'; showSelect(); }));
-    ui.over.querySelectorAll('.rc-courses button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); play(+b.dataset.i); })); paintSide(); draw();
+    ui.over.querySelectorAll('.air-mode button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); free = b.dataset.f === '1'; showSelect(); }));
+    ui.over.querySelectorAll('.rc-courses button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); play(+b.dataset.i); })); paintSide(); if(real && !FX) setTimeout(()=>{ if(phase === 'select') draw(); }, 60); else draw();
   }
-  function setGfx(v){ real = v && gl2; quality = 2; scale = real ? 1.75 : 1.5; slowN = 0; try{ localStorage.setItem(GFX_KEY, real ? 'real' : 'toon'); }catch(e){} }
   function play(i){ setup(i); phase = 'count'; countT = 3; arcOverlay(ui, null); arcPlaying(ui, true); arcSfx('start'); paintSide(); arcScrollIn(ui); run(); }
   function finish(){
     engStop(); arcSfx('win'); const who = arcWho, t = +raceT.toFixed(2), prev = arcBest('air', sub(cur), who), newBest = prev == null || t < prev;
@@ -9753,7 +9753,7 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D T,B,B2;uniform floa
     return false;
   }
   const api = { id:'air', title:'하하 <span>에어레이스</span>', stage:'stageAirRace', noTally:true, arcade:true, reset, paint, halt, pause, key,
-    __t:{ phase:()=>phase, P:()=>P, F:()=>F, T:()=>T, R:()=>rivals, res:()=>result, stat:()=>stat, raceT:()=>raceT, scale:()=>scale, play:(i, f)=>{ free = !!f; play(i); }, auto:v=>{ auto = v; }, stick:(x, y)=>{ stick = { x, y }; }, stop:()=>{ if(loop){ loop.stop(); loop = null; } gen++; }, sim:s=>{ for(let i = 0, n = Math.round(s * 60); i < n && phase !== 'over'; i++) update(STEP); }, draw:()=>draw(), item:k=>{ P.item = k; useItem(); }, gfx:v=>setGfx(v), isReal:()=>real, q:()=>quality, lo:()=>{ quality = 0; scale = .3; }, roll:()=>roll(), rank:()=>rankOf(), select:()=>showSelect(), tris:()=>bufs.scene.n / 3 } };
+    __t:{ phase:()=>phase, P:()=>P, F:()=>F, T:()=>T, R:()=>rivals, res:()=>result, stat:()=>stat, raceT:()=>raceT, scale:()=>scale, play:(i, f)=>{ free = !!f; play(i); }, auto:v=>{ auto = v; }, stick:(x, y)=>{ stick = { x, y }; }, stop:()=>{ if(loop){ loop.stop(); loop = null; } gen++; }, sim:s=>{ for(let i = 0, n = Math.round(s * 60); i < n && phase !== 'over'; i++) update(STEP); }, draw:()=>draw(), item:k=>{ P.item = k; useItem(); }, gfx:v=>{ real = v && gl2; }, isReal:()=>real, q:()=>quality, lo:()=>{ quality = 0; scale = .3; }, roll:()=>roll(), rank:()=>rankOf(), select:()=>showSelect(), tris:()=>bufs.scene.n / 3 } };
   return api;
 })();
 
