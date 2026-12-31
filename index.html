@@ -375,6 +375,9 @@ body.arcadeon .gb-name{color:#fff6e0}
 .fsbtn{flex:0 0 auto;width:38px;height:38px;padding:0;border-radius:13px;border:1px solid rgba(120,95,55,.3);background:#fffaf0;color:#1e4d3b;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 0 rgba(120,95,55,.35)}
 .fsbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .fsbtn:active{transform:translateY(1px)}
+#fsGear{width:auto;padding:0 12px;gap:4px;font-family:inherit;font-weight:700;font-size:14px;line-height:1.15;white-space:nowrap}
+body.fs-land:not(.arcadeon) #fsGear{width:44px;padding:0;flex-direction:column;gap:0;font-size:13px}
+@media(max-width:430px){#fsGear{width:44px;padding:0;flex-direction:column;gap:0;font-size:13px}}
 @media(max-width:430px){.wrap>.gbar .gb-swap span{display:none}.wrap>.gbar .gb-swap{padding:0 9px}.wrap>.gbar{gap:5px}}
 /* 보드게임 */
 #fsM>.board-frame{box-sizing:border-box;width:var(--fsw,100%);flex:none;margin:0}
@@ -437,7 +440,13 @@ body.fs-set #fsSet{display:block}
 .fsset-h h2{flex:1;margin:0;font:400 20px 'Black Han Sans',sans-serif;color:#1e4d3b}
 .fsset-b{flex:1}
 .fsset-f{position:sticky;bottom:0;z-index:5;padding:8px 0 12px;background:var(--sand,#efe3c8)}
-.fsset-f .btn{width:100%;min-height:54px;font-size:18px}
+.fsset-f{display:flex;flex-direction:column;gap:9px;border-top:1px solid rgba(120,95,55,.25)}
+.fsset-f .btn{width:100%!important;margin:0!important;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;border-radius:16px;flex:none!important}
+.fsset-f .btn i{font-style:normal}
+.fsset-f #startBtn.btn{height:auto;min-height:52px;font-size:18px;font-weight:700;background:#ffd45c;color:#4a2f08;border:2px solid #d99a1c;box-shadow:0 3px 0 #c98a14}
+.fsset-f #fsGo.btn{min-height:64px;font-size:23px;font-weight:700;background:#d8412f;color:#fff;border:0;box-shadow:0 4px 0 #9c2718}
+.fsset-f .btn:active{transform:translateY(2px);box-shadow:none}
+@media(max-height:460px){.fsset-f{flex-direction:row;padding:6px 0 8px}.fsset-f .btn{flex:1 1 0!important;min-width:0!important}.fsset-f #fsGo.btn,.fsset-f #startBtn.btn{min-height:50px;font-size:18px}}
 .fsset-row{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}
 #fsArc>.arc{display:none;height:auto}#fsArc>.arc.on{display:flex}
 #fsArc .arc-who,#fsArc .arc-diff{display:flex!important}
@@ -457,7 +466,7 @@ body.fs-land #fsB .bngfoe .board-bng{width:64%;margin:0 auto}body.fs-land #fsB .
 @media(max-width:430px){.wrap>.gbar #newBtn{font-size:0;width:38px;min-width:0;height:38px;padding:0;flex:0 0 auto}.wrap>.gbar #newBtn::before{content:'↻';font-size:22px;line-height:1}
  body.arcadeon .gb-name{visibility:hidden}}
 #fsM{overflow:visible}body.arcadeon #fsM .arc:not(.fs-side):not(.fn-selmode) .arc-stats{position:absolute;top:-49px;left:50%;transform:translateX(-50%);z-index:31;flex-wrap:nowrap;margin:0}
-@media(max-width:430px){body.arcadeon #fsM .arc:not(.fs-side):not(.fn-selmode) .arc-stats{left:45px;right:176px;transform:none;gap:4px;top:-48px}
+@media(max-width:430px){body.arcadeon #fsM .arc:not(.fs-side):not(.fn-selmode) .arc-stats{left:45px;right:182px;transform:none;gap:4px;top:-48px}
  body.arcadeon #fsM .arc:not(.fs-side) .arc-stat{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;gap:0;padding:2px 2px;border-radius:9px;overflow:hidden}
  body.arcadeon #fsM .arc:not(.fs-side) .arc-stat span{font-size:9.5px;line-height:1.2;white-space:nowrap}body.arcadeon #fsM .arc:not(.fs-side) .arc-stat b{font-size:13px;letter-spacing:-.03em;white-space:nowrap}}
 #fsM .arc-hud span{padding-top:2px;padding-bottom:2px}
@@ -9895,7 +9904,9 @@ const FS=(function(){
     if(canFull()){if(fsEl()){setAuto(false);exitFull()}else{setAuto(true);goFull()}return}
     openSet();const h=$('fsIos');if(h){h.style.display='block';h.scrollIntoView({block:'center'})}
   }
-  function openSet(){if(document.body.classList.contains('fs-set'))return;document.body.classList.add('fs-set');arcSync();$('fsSetName').textContent=($('tabHeadName')||{textContent:''}).textContent.trim()+' 설정';Set0.scrollTop=0;
+  function openSet(){if(document.body.classList.contains('fs-set'))return;document.body.classList.add('fs-set');arcSync();
+    const sb=$('startBtn'),ft=q('.fsset-f',Set0);if(sb&&ft&&sb.parentNode!==ft){sb.innerHTML='<i>🎲</i><span>순서 정하기</span>';ft.insertBefore(sb,ft.firstChild)}
+    let on=false;try{on=G.arcade?!q('.stage.on .arc-over.show',M):gameInProgress()}catch(e){}$('fsGoT').textContent=on?'게임 이어서 하기':'게임 시작하기';$('fsSetName').textContent=($('tabHeadName')||{textContent:''}).textContent.trim()+' 설정';Set0.scrollTop=0;
     try{if(G.arcade){if(G.pause)G.pause()}else if(mode!=='online'&&!timerPaused){timerPause();paused=true}}catch(e){}}
   function closeSet(){if(!document.body.classList.contains('fs-set'))return;document.body.classList.remove('fs-set');try{if(paused&&mode!=='online')timerResume()}catch(e){}paused=false;ask()}
   /* 아케이드: 사람·난이도·순위는 설정 화면으로 옮김(한 번) */
@@ -9950,7 +9961,7 @@ const FS=(function(){
   function init(){
     wrap=q('.wrap');const bar=$('gbar'),bf=q('.wrap>.board-frame');if(inited||!wrap||!bar||!bf)return;
     A=el('div','fsA');M=el('div','fsM');Bx=el('div','fsB');Set0=el('div','fsSet');Set0.setAttribute('role','dialog');Set0.setAttribute('aria-label','게임 설정');
-    const inn=el('div','','fsset-in'),h=el('div','','fsset-h','<h2 id="fsSetName">설정</h2><button class="fsbtn" id="fsSetX" type="button" aria-label="설정 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'),body=el('div','fsSetBody','fsset-b'),ft=el('div','','fsset-f','<button class="btn primary" id="fsGo" type="button">▶ 게임 화면으로</button>');
+    const inn=el('div','','fsset-in'),h=el('div','','fsset-h','<h2 id="fsSetName">설정</h2><button class="fsbtn" id="fsSetX" type="button" aria-label="설정 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'),body=el('div','fsSetBody','fsset-b'),ft=el('div','','fsset-f','<button class="btn primary" id="fsGo" type="button"><i>▶</i><span id="fsGoT">게임 시작하기</span></button>');
     arcBox=el('div','fsArc');
     const sel=(s,z)=>document.querySelectorAll('.wrap>'+s).forEach(e=>z.appendChild(e));
     sel('.score',A);sel('#turnBar',A);sel('.timebar',A);M.appendChild(bf);
@@ -9960,13 +9971,14 @@ const FS=(function(){
     if(!canFull()&&!standalone())body.appendChild(el('div','fsIos','tip',(ios?'<strong>아이폰·아이패드에서 주소창 없애기</strong><br>사파리 아래쪽 <b>공유</b> 버튼 → <b>홈 화면에 추가</b> → 홈 화면에 생긴 <b>하하 오락실</b> 아이콘으로 열면 화면 전체로 나와요.':'이 브라우저는 전체화면 버튼을 지원하지 않아요. <b>홈 화면에 추가</b>해서 열어 주세요.')));
     inn.append(h,body,ft);Set0.appendChild(inn);wrap.append(A,M,Bx);document.body.appendChild(Set0);
     const blo=$('blOpt');if(blo)body.insertBefore(blo,arcBox);
-    const nb=$('newBtn'),gear=el('button','fsGear','fsbtn','<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>'),fb=el('button','fsFull','fsbtn','<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
+    const nb=$('newBtn'),gear=el('button','fsGear','fsbtn','<span>게임</span> <span>설정</span>'),fb=el('button','fsFull','fsbtn','<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
     gear.type=fb.type='button';gear.setAttribute('aria-label','게임 설정');gear.title='게임 설정';fb.setAttribute('aria-label','전체화면');fb.title='전체화면';
     if(standalone())fb.style.display='none';
     const ref=nb&&nb.parentNode===bar?nb:null;bar.insertBefore(gear,ref);bar.insertBefore(fb,gear);
     gear.addEventListener('click',openSet);fb.addEventListener('click',toggleFull);$('fsSetX').addEventListener('click',closeSet);$('fsGo').addEventListener('click',closeSet);
     const ck=$('fsAuto');if(ck){ck.checked=auto();ck.addEventListener('change',()=>setAuto(ck.checked))}
     const sb=$('startBtn');if(sb)sb.addEventListener('click',closeSet,true);
+    const lb=$('fpLaterBtn');if(lb)lb.addEventListener('click',()=>{if(mode!=='online')openSet()});
     const ib=$('igmInstallBtn');if(ib)ib.addEventListener('click',openSet);
     $('pickScreen').addEventListener('click',e=>{const c=e.target.closest('[data-game]');if(!c||e.target.closest('.pk-hbtn'))return;if(auto()&&!standalone()&&matchMedia('(pointer: coarse)').matches)goFull();lastPick=Date.now();
       setTimeout(()=>{try{if(!$('pickScreen').classList.contains('show')&&!G.arcade&&G.id!=='lucky'&&!anyMoveMade()&&!c.closest('.pk-vs')&&!q('.modal-back.show'))openSet()}catch(x){}ask()},60)},true);
