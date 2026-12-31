@@ -1582,7 +1582,7 @@ style="display:none;">🔀 순서 정하기</button>
 <li>🚚 <strong>1등이 되면</strong> 앞에 트럭 · 버스 · 기름 · 통이 나타나요. 멀리 앞설수록 자주 나와요.</li>
 <li>코스 5개: 🌲 숲속 오솔길 · ⛄ 눈꽃 고개 · 🏖️ 노을 해변 · 🌃 반짝 밤 도시 · 🌉 노을 한강(처음부터 열림). <strong>1등 ★3 · 2등 ★2 · 3등 ★1</strong>, 3등 안에 들면 다음 코스가 열려요.</li>
 <li>🚕 <strong>드라이브</strong>: 하하 서울을 마음대로 달려요. 맑은 낮 · 노을 · 비 오는 낮 · 비 오는 밤 중에 골라요. <strong>초록 동그라미</strong>에 가면 손님이 타고, <strong>노란 길</strong>을 따라 <strong>주황 동그라미</strong>까지 가면 요금을 받아요. 가까이 가면 차가 저절로 멈춰요.</li>
-<li>🚦 드라이브에서는 🛑 <strong>브레이크</strong>로 멈출 수 있어요. 빨간불에 지나가거나 부딪히면 친절 별이 줄어 팁이 적어져요. 길에 있는 ⭐은 하나에 100원, 손님 <strong>5명</strong>을 모시면 하루 영업 끝! 하루에 번 돈으로 순위를 겨뤄요.</li>
+<li>🚦 드라이브에서는 🛑 <strong>브레이크</strong>로 멈출 수 있어요. 🚀 <strong>부스터는 무한</strong>이라 마음껏 쓰고, 꾹 누르면 계속 빨라요. 빨간불에 지나가거나 부딪히면 친절 별이 줄어 팁이 적어져요. 길에 있는 ⭐은 하나에 100원, 손님 <strong>5명</strong>을 모시면 하루 영업 끝! 하루에 번 돈으로 순위를 겨뤄요.</li>
 <li>⭐ <strong>별 찾기</strong>는 경쟁 없이 코스 밖까지 마음대로 다니며 별 30개를 모아요. 물에 빠지거나 막히면 길로 돌려보내 줘요.</li>
 <li>가족 순위는 코스마다 <strong>완주 기록(시간)</strong>으로 겨뤄요. 반투명 카트는 <strong>내 최고 기록 유령</strong>이에요. 키보드는 ← → 조향 · 스페이스 부스터 · Z 점프 · ↓ 브레이크 · Esc 멈춤.</li>
 </ul>
@@ -7142,7 +7142,7 @@ const Racing3D=(function(){
   let ui = null, loop = null, phase = 'select', gen = 0, cur = 0, free = false, tm = 0, acc = 0, pausedFrom = null;
   let crs = COURSES[0], T = null, P = null, F = null, rivals = [], traffic = [], spawnT = 6, floats = [], speech = null, ahead0 = {}, parts = [], skid = [];
   let countT = 0, raceT = 0, lapT = 0, bestLap = null, finishT = 0, result = null, auto = 0, shake = 0, zapF = 0, eng = null, itemBtn = null, hopBtn = null;
-  let steerL = 0, steerR = 0, brake = false, ptrs = {}, ghost = null, rec = [], recT = 0, cam = null, camT = 0, stat = {}, aiHold = [0, 0];
+  let steerL = 0, steerR = 0, brake = false, bHold = false, ptrs = {}, ghost = null, rec = [], recT = 0, cam = null, camT = 0, stat = {}, aiHold = [0, 0];
 
   /* ── 진행 · 기록(별은 예전 것 그대로 이어감, 시간 기록은 새 코스라 새로 시작) ── */
   function progAll(){ try{ return JSON.parse(localStorage.getItem(PROG_KEY) || '{}') || {}; }catch(e){ return {}; } }
@@ -7737,7 +7737,7 @@ const Racing3D=(function(){
   }
   const pickTarget = ()=>{ if(D.pas) return; let b = null, m = 1e9; D.wait.forEach(w=>{ const p = PLACES[w.at].p, d = hyp(p[0] - F.p[0], p[2] - F.p[2]); if(d < m){ m = d; b = w; } }); D.tw = b; D.dst = b ? PLACES[b.at] : null; D.route = null; };
   function stepDrive(dt){
-    raceT += dt; ['boostT', 'hitT', 'magT', 'hopCd'].forEach(k=>{ if(P[k] > 0) P[k] -= dt; }); if(F.bumpT > 0) F.bumpT -= dt; else F.bumps = 0;
+    raceT += dt; ['boostT', 'hitT', 'magT', 'hopCd'].forEach(k=>{ if(P[k] > 0) P[k] -= dt; }); if(bHold && P.boostT < .3) P.boostT = .3; if(F.bumpT > 0) F.bumpT -= dt; else F.bumps = 0;
     const [a, b] = unwarp(F.p[0], F.p[2]), r = roadAt(a, b), on = r.d < 13.4; let ix = steerR - steerL, br = brake; F.ab = [a, b];
     if(auto){ routeStep(); const R0 = D.route; if(R0){ let k = 0; while(k < R0.length - 1 && hyp(R0[k][0] - F.p[0], R0[k][2] - F.p[2]) < 9 + F.sp * .35) k++; const an = -angd(Math.atan2(R0[k][0] - F.p[0], R0[k][2] - F.p[2]) - F.yaw); ix = clamp(an * 2.6, -1, 1); br = Math.abs(an) > .7 && F.sp > 9; } const f = [Math.sin(F.yaw), Math.cos(F.yaw)]; D.cars.forEach(c=>{ const dx = c.p[0] - F.p[0], dz = c.p[2] - F.p[2], al = dx * f[0] + dz * f[1], la = Math.abs(dx * f[1] - dz * f[0]); if(al > 0 && al < 9 + c.L + F.sp * .9 && la < 3.4 && c.sp < F.sp + 2) br = true; }); if(!r.x && sigLeft(r) < F.sp * 1.1 + 4 && sigLeft(r) > 0 && !greenFor(r.ax)) br = true; }
     if(D.stop > 0){ D.stop -= dt; br = true; ix = 0; }
@@ -7810,7 +7810,7 @@ const Racing3D=(function(){
     if(!drive){ const q = smp(T, 8); F = { p:at(T, 8, 0, 0), yaw:Math.atan2(q.f[0], q.f[2]), sp:0, st:0, slip:0, h:0, vy:0, got:0, dist:0, ringCd:0, bumps:0, bumpT:0 }; }
     T.coins.forEach(c=>{ c.t = 0; }); T.boxes.forEach(c=>{ c.t = 0; }); T.stars.forEach(c=>{ c.got = 0; }); T.rings.forEach(c=>{ c.hit = 0; }); T.obs.forEach(o=>{ o.t = 0; o.dodge = 0; });
     traffic = []; spawnT = 6; raceT = lapT = finishT = 0; bestLap = null; result = null; floats = []; speech = null; ahead0 = {}; parts = []; skid = []; shake = zapF = 0; acc = 0; cam = null; stat = { hits:0, items:0, spawned:0, drift:0, wall:0 }; aiHold = [0, 0];
-    steerL = steerR = 0; brake = false; ptrs = {}; ghost = free ? null : ghostLoad(); rec = []; recT = 0; if(drive) driveSetup(); if(gl) carTidy(); engStop(); syncItemBtn();
+    steerL = steerR = 0; brake = bHold = false; ptrs = {}; ghost = free ? null : ghostLoad(); rec = []; recT = 0; if(drive) driveSetup(); if(gl) carTidy(); engStop(); syncItemBtn();
   }
   const pop = (txt, big)=>{ floats.push({ txt, t:0, big }); if(floats.length > 4) floats.shift(); };
   const progOfR = r=>r.fin != null ? 1e9 - r.fin : r.s, ranks = ()=>[P].concat(rivals).sort((a, b)=>progOfR(b) - progOfR(a)), rankOf = ()=>ranks().indexOf(P) + 1;
@@ -7863,7 +7863,7 @@ const Racing3D=(function(){
   function dust(n){ const o = pose(), c = crs.id === 'snow' ? '#ffffff' : crs.id === 'beach' ? '#e6cf9c' : crs.id === 'city' ? '#9aa0b4' : '#c9b991'; for(let i = 0; i < n; i++) part([o.p[0] + rr(4) - o.bf[0] * 2.4, o.p[1] + .3, o.p[2] + rr(4) - o.bf[2] * 2.4], [rr(5), 1 + Math.random() * 3, rr(5)], { c, r:.5, life:.55, soft:1 }); }
   function hop(){ if(drive) return; if((phase !== 'race' && phase !== 'free') || P.hopCd > 0) return; const o = free ? F : P; if(o.h > .02 || o.vy > 0) return; o.vy = 11 * P.v.hop; o.h = .03; P.air = .01; P.hopCd = .25; tone(420, .08, .09); setTimeout(()=>tone(640, .1, .09), 60); }
   function useShield(){ P.shield = 0; pop('🛡️ 막았다!', 1); tone(880, .12, .1); }
-  function coin(){ P.coins++; tone(1180, .06, .07); if(P.coins % 8 === 0 && P.boost < 3){ P.boost++; pop('🚀 부스터 +1'); arcSfx('coin'); syncItemBtn(); } }
+  function coin(){ P.coins++; tone(1180, .06, .07); if(!drive && P.coins % 8 === 0 && P.boost < 3){ P.boost++; pop('🚀 부스터 +1'); arcSfx('coin'); syncItemBtn(); } }
   function crash(txt, k){ P.hitT = 1 / P.v.hit; P.sp *= clamp(k * P.v.hit, .2, .92); P.combo = 0; P.dr = 0; shake = 1; stat.hits++; pop(txt, 1); arcSfx('hit'); sparks(14, 0); }
   function things(s0){
     const hit = (o, m)=>dsOf(o.s, s0) > -m && dsOf(o.s, P.s) <= m;
@@ -7922,12 +7922,13 @@ const Racing3D=(function(){
   function giveItem(){ const rk = rankOf(), a = rk === 1 ? ['boost', 'shield', 'shield', 'magnet'] : rk >= 4 ? ['boost', 'zap', 'boost', 'magnet'] : ['boost', 'shield', 'magnet', 'zap']; P.item = arcPick(a); stat.items++; pop(ITEMS[P.item].ico + ' ' + ITEMS[P.item].name + '!'); arcSfx('key'); syncItemBtn(); }
   function useItem(){
     if(phase !== 'race' && phase !== 'free') return; const k = P.item;
+    if(drive){ if(P.boostT <= 0) fire(1.8); else P.boostT = Math.max(P.boostT, 1.8 * P.v.bst); return; }   // 드라이브: 부스터 무한
     if(!k){ if(P.boost > 0 && P.boostT < .5){ P.boost--; fire(1.8); } }
     else { P.item = null; if(k === 'boost') fire(2.2); else if(k === 'shield'){ P.shield = 1; pop('🛡️ 방패 준비!'); tone(700, .12, .1); } else if(k === 'magnet'){ P.magT = 6; pop('🧲 별 자석!'); tone(600, .12, .1); } else { let n = 0; rivals.forEach(r=>{ if(r.s > P.s && r.fin == null){ r.zapT = 3; n++; } }); pop('⚡ 번개! 앞차 ' + n + '대 느려짐', 1); tone(1500, .1, .12); setTimeout(()=>tone(200, .3, .14), 80); shake = .4; zapF = .5; } }
     syncItemBtn();
   }
   function fire(t){ P.boostT = t * P.v.bst; pop('🚀 부스터!', 1); shake = .3; P.cheer = 0; tone(520, .1, .12); setTimeout(()=>tone(880, .16, .12), 80); }
-  function syncItemBtn(){ if(!itemBtn || !P) return; const t = P.item ? ITEMS[P.item].ico + ' ' + ITEMS[P.item].name : '🚀 부스터 ' + P.boost; if(itemBtn.textContent !== t) itemBtn.textContent = t; itemBtn.classList.toggle('rc-has', !!P.item); }
+  function syncItemBtn(){ if(!itemBtn || !P) return; const t = P.item ? ITEMS[P.item].ico + ' ' + ITEMS[P.item].name : '🚀 부스터 ' + (drive ? '∞' : P.boost); if(itemBtn.textContent !== t) itemBtn.textContent = t; itemBtn.classList.toggle('rc-has', !!P.item); }
   function engSet(q){ try{ if(typeof soundOn !== 'undefined' && !soundOn){ engStop(); return; }
     if(!eng){ const c = AC(), o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(sfxOut()); o.start(); o2.start(); eng = { o, o2, g, c }; }
     const t = eng.c.currentTime, fr = 55 + Math.min(1.4, q) * 95 + (P.boostT > 0 ? 25 : 0); eng.o.frequency.setTargetAtTime(fr, t, .05); eng.o2.frequency.setTargetAtTime(fr * .5, t, .05); eng.g.gain.setTargetAtTime(.02 + Math.min(1, q) * .018, t, .08); }catch(e){} }
@@ -7963,7 +7964,7 @@ const Racing3D=(function(){
     if(drive){ driveHud(c); c.textAlign = 'left'; c.fillStyle = '#ffe36b'; c.font = '900 24px sans-serif'; c.fillText('🚕 ' + D.done, 14, 40); const w = c.measureText('🚕 ' + D.done).width; c.fillStyle = '#fff'; c.font = '800 12px sans-serif'; c.fillText('/ ' + NFARE + '명', 17 + w, 40); c.font = '700 11px sans-serif'; c.fillText('번 돈 ' + won(D.money + D.tips), 16, 62); }
     else if(free){ c.fillStyle = '#ffe36b'; c.font = '900 24px sans-serif'; c.fillText('⭐ ' + F.got, 16, 40); const w = c.measureText('⭐ ' + F.got).width; c.fillStyle = '#fff'; c.font = '800 12px sans-serif'; c.fillText('/ ' + NSTAR, 20 + w, 40); c.font = '700 11px sans-serif'; c.fillText('별 찾기 · ' + fmt(raceT), 16, 62); }
     else { const rk = rankOf(); c.fillStyle = rk === 1 ? '#ffe36b' : '#fff'; c.font = '900 30px sans-serif'; c.fillText(rk, 16, 42); const w = c.measureText(String(rk)).width; c.fillStyle = '#fff'; c.font = '800 13px sans-serif'; c.fillText('위 / 5', 19 + w, 42); c.font = '700 11px sans-serif'; c.fillText('바퀴 ' + Math.min(LAPS, P.laps + 1) + '/' + LAPS + ' · ' + fmt(P.fin != null ? P.fin : raceT), 16, 62); }
-    c.fillStyle = P.boostT > 0 ? '#ffb12a' : '#fff'; c.font = '900 24px sans-serif'; c.textAlign = 'right'; c.fillText(Math.round((free ? F.sp : P.sp) * (drive ? 2.4 : 3.4)), W - 44, 38); c.font = '700 10px sans-serif'; c.fillStyle = '#fff'; c.fillText('km/h', W - 14, 38); c.textAlign = 'left'; c.font = '800 12px sans-serif'; c.fillStyle = '#ffe36b'; c.fillText(free && !drive ? '⭕' + P.rings : '⭐' + P.coins, W - 100, 62); c.fillStyle = '#fff'; c.fillText('🚀' + P.boost, W - 52, 62);
+    c.fillStyle = P.boostT > 0 ? '#ffb12a' : '#fff'; c.font = '900 24px sans-serif'; c.textAlign = 'right'; c.fillText(Math.round((free ? F.sp : P.sp) * (drive ? 2.4 : 3.4)), W - 44, 38); c.font = '700 10px sans-serif'; c.fillStyle = '#fff'; c.fillText('km/h', W - 14, 38); c.textAlign = 'left'; c.font = '800 12px sans-serif'; c.fillStyle = '#ffe36b'; c.fillText(free && !drive ? '⭕' + P.rings : '⭐' + P.coins, W - 100, 62); c.fillStyle = '#fff'; c.fillText('🚀' + (drive ? '∞' : P.boost), W - 52, 62);
     mini(c); if(!free && P.combo >= 2) otxt(c, '⭕ ' + P.combo + '연속', 58, 96, 16, '#ffe36b');
     if(!free && P.dr > .45){ const f = Math.min(1, P.dr / 1.7); c.fillStyle = 'rgba(20,24,50,.55)'; arcRR(c, HALF - 45, H - 34, 90, 12, 6); c.fill(); c.fillStyle = f >= 1 ? '#ff9a2e' : '#7fd8ff'; arcRR(c, HALF - 43, H - 32, Math.max(8, 86 * f), 8, 4); c.fill(); }
     if(free && !drive && phase === 'free'){ const s = nearStar(); if(s){ const a = angd(Math.atan2(s.p[0] - F.p[0], s.p[2] - F.p[2]) - F.yaw); c.save(); c.translate(HALF, 40); c.rotate(-a); c.fillStyle = '#ffe36b'; c.strokeStyle = '#1a1840'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -18); c.lineTo(12, 6); c.lineTo(0, 0); c.lineTo(-12, 6); c.closePath(); c.stroke(); c.fill(); c.restore(); otxt(c, Math.round(hyp(s.p[0] - F.p[0], s.p[2] - F.p[2])) + 'm', HALF, 72, 13, '#fff'); } }
@@ -7983,7 +7984,7 @@ const Racing3D=(function(){
     if(ui) return;
     ui = arcShell($('arcRacing'), { id:'racing', name:'하하 레이싱', en:'Haha Racing', stat:'★', pad:'racing', hud:true, tip:'' });
     const mk = (lab, cls, down, up)=>{ const b = arcEl('button', 'arc-bigbtn tw ' + cls, lab); b.type = 'button'; b.style.fontSize = '14.5px'; b.addEventListener('pointerdown', e=>{ e.preventDefault(); down(); }); if(up) ['pointerup', 'pointercancel', 'pointerleave'].forEach(t=>b.addEventListener(t, up)); return b; };
-    ui.pad.appendChild(mk('◀', 'g', ()=>{ if(phase === 'garage'){ vpG.move(-1); return; } steerL = 1; }, ()=>{ steerL = 0; })); hopBtn = mk('🦘 점프', 'd', ()=>{ if(drive) brake = true; else hop(); }, ()=>{ if(drive) brake = false; }); ui.pad.appendChild(hopBtn); itemBtn = mk('🚀 부스터 1', 'd', useItem); ui.pad.appendChild(itemBtn); ui.pad.appendChild(mk('▶', 'g', ()=>{ if(phase === 'garage'){ vpG.move(1); return; } steerR = 1; }, ()=>{ steerR = 0; }));
+    ui.pad.appendChild(mk('◀', 'g', ()=>{ if(phase === 'garage'){ vpG.move(-1); return; } steerL = 1; }, ()=>{ steerL = 0; })); hopBtn = mk('🦘 점프', 'd', ()=>{ if(drive) brake = true; else hop(); }, ()=>{ if(drive) brake = false; }); ui.pad.appendChild(hopBtn); itemBtn = mk('🚀 부스터 1', 'd', ()=>{ useItem(); bHold = drive; }, ()=>{ bHold = false; }); ui.pad.appendChild(itemBtn); ui.pad.appendChild(mk('▶', 'g', ()=>{ if(phase === 'garage'){ vpG.move(1); return; } steerR = 1; }, ()=>{ steerR = 0; }));
     ui.cv.style.touchAction = 'none'; const pos = e=>{ const r = ui.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }, sync = ()=>{ let l = 0, r = 0; for(const k in ptrs){ if(ptrs[k] < 0) l = 1; else r = 1; } steerL = l; steerR = r; };
     ui.cv.addEventListener('pointerdown', e=>{ e.preventDefault(); if(phase === 'pause'){ resume(); return; } if(phase !== 'race' && phase !== 'count' && phase !== 'free') return; const p = pos(e); if(p[0] < 134 && p[1] < 76){ pause(); return; } ptrs[e.pointerId] = p[0] < HALF ? -1 : 1; sync(); try{ ui.cv.setPointerCapture(e.pointerId); }catch(er){} });
     ui.cv.addEventListener('pointermove', e=>{ if(ptrs[e.pointerId] != null){ ptrs[e.pointerId] = pos(e)[0] < HALF ? -1 : 1; sync(); } }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t=>ui.cv.addEventListener(t, e=>{ if(ptrs[e.pointerId] != null){ delete ptrs[e.pointerId]; sync(); } }));
@@ -8030,7 +8031,7 @@ const Racing3D=(function(){
     const pos = [[120, 62, '1', '#ffd34d'], [62, 76, '2', '#d8dde8'], [178, 86, '3', '#e8a86a']];
     ranks().slice(0, 3).forEach((r, i)=>{ const [x, top, n, col] = pos[i]; c.fillStyle = col; c.fillRect(x - 28, top, 56, 110 - top); c.strokeStyle = '#2f2a3a'; c.lineWidth = 2; c.strokeRect(x - 28, top, 56, 110 - top); c.fillStyle = '#2f2a3a'; c.font = '900 16px sans-serif'; c.textAlign = 'center'; c.fillText(n, x, top + 20); try{ arcDrawKid(c, r.k, x, top, { s:.36, pose:i ? 'wave' : 'jump', jump:i ? 0 : .6, t:i }); }catch(e){} if(r === P){ c.fillStyle = '#e8463c'; c.font = '800 9px sans-serif'; c.fillText('나', x, top + 34); } });
   }
-  const letGo = ()=>{ steerL = steerR = 0; brake = false; ptrs = {}; };
+  const letGo = ()=>{ steerL = steerR = 0; brake = bHold = false; ptrs = {}; };
   function halt(){ if(ui) VPick.hide(ui); engStop(); if(loop){ loop.stop(); loop = null; } gen++; phase = 'select'; letGo(); }
   function pause(){ if(phase !== 'race' && phase !== 'count' && phase !== 'free') return; engStop(); if(loop){ loop.stop(); loop = null; } gen++; pausedFrom = phase; phase = 'pause'; letGo(); arcOverlay(ui, '<h3>⏸ 잠깐 멈춤</h3>', [{ label:'▶ 계속', fn:resume }].concat(drive ? [{ label:'🏠 영업 끝', fn:()=>{ if(D.done){ finish(); } else showSelect(); }, cls:'ghost' }] : [{ label:'↺ 다시', fn:()=>play(cur), cls:'ghost' }], [{ label:drive ? '🌦️ 날씨' : '🏁 코스', fn:showSelect, cls:'ghost' }])); }
   function resume(){ if(phase !== 'pause') return; phase = pausedFrom; arcOverlay(ui, null); arcScrollIn(ui); run(); }
