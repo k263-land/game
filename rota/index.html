@@ -1049,5 +1049,12 @@ App.boot();
 
 
 </script>
+<script id="fs-sub">
+/* 98-85차 — 첫 터치에 전체화면(본체 설정을 따름) */
+(function(){try{if(localStorage.getItem('daeguk:fs:auto')==='0')return}catch(e){}
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!matchMedia('(pointer: coarse)').matches||!document.fullscreenEnabled)return;
+let n=0;function f(e){if(e.target.closest&&e.target.closest('a'))return;if(document.fullscreenElement||n++>2){document.removeEventListener('click',f,true);return}const p=document.documentElement.requestFullscreen({navigationUI:'hide'});if(p)p.then(()=>document.removeEventListener('click',f,true)).catch(()=>{})}
+document.addEventListener('click',f,true)})();
+</script>
 </body>
 </html>
