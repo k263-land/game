@@ -4,7 +4,7 @@
 //   → 새 버전을 올리면 다음에 인터넷 될 때 자동으로 바뀝니다. 캐시 이름을 바꿀 필요는 없습니다.
 const CACHE = 'haha-offline-v1';
 const ROOT = new URL('./', self.registration.scope).pathname;   // 이 사이트의 맨 위 주소(예: /repo/)
-const CORE = ['./', './index.html', './dim/', './rota/', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];   // 98-55차: './dim/'(차원 원정대 독립 페이지) 추가 / 98-59차: './rota/'(로타 독립 페이지) 추가 — 아직 올리지 않았으면 건너뜀
+const CORE = ['./', './index.html', './dim/', './rota/', './city/mon.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];   // 98-55차: './dim/'(차원 원정대 독립 페이지) 추가 / 98-59차: './rota/'(로타 독립 페이지) 추가 — 아직 올리지 않았으면 건너뜀
 
 async function saveCore(){
   const c = await caches.open(CACHE);
