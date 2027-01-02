@@ -520,7 +520,12 @@ body.fs-set .cloud-tag{visibility:hidden!important}
 .rc-skb.ad{left:6px;bottom:92px;width:66px;height:66px;background:radial-gradient(circle at 35% 28%,#5d7fb8,#263a66)}.rc-skb.ad.on{background:radial-gradient(circle at 35% 28%,#4fd39a,#12825a);box-shadow:0 0 0 4px rgba(90,240,170,.45),0 4px 12px rgba(0,0,0,.35)}
 .rc-skb.dn{transform:scale(.92);filter:brightness(1.2)}
 @media (max-height:460px){.rc-sk{height:140px}.rc-skb.bo{width:74px;height:74px}.rc-skb.br{left:80px;width:60px;height:60px}.rc-skb.ad{bottom:80px;width:58px;height:58px}.rc-skb b{font-size:11px}}
-.vp-mine.rc-ride{display:flex;align-items:center;gap:6px;padding:4px;cursor:default}.rc-ride button{border:0;border-radius:10px;background:#33405e;color:#fff;font-weight:900;font-size:17px;width:46px;height:42px;cursor:pointer;flex:none}.rc-ride .rc-rn{flex:1;min-width:0;width:auto;background:none;color:#33405e;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.rc-ride .rc-rn i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #b9c0d2;flex:none}.rc-ride .rc-rn small{font-size:12px;color:#5b6a8f;font-weight:700;text-decoration:underline}
+.rc-vl{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}.rc-all{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:5px 6px;background:rgba(20,24,50,.5)}
+.rc-all b{grid-column:1/-1;text-align:center;color:#fff;font-size:13px;line-height:1.2}.rc-all button{border:0;border-radius:11px;background:#fffdf7;color:#33405e;font-family:inherit;font-weight:800;font-size:12px;letter-spacing:-.5px;height:32px;padding:0 1px;min-width:0;white-space:nowrap;cursor:pointer}.rc-all .bot{background:#dff0ff}.rc-all .cur{background:#2f8fe6;color:#fff;box-shadow:0 0 0 2px #fff}
+@media (min-width:700px) and (min-height:600px){.rc-all{gap:8px;padding:10px}.rc-all b{font-size:16px}.rc-all button{font-size:16px;height:42px;letter-spacing:0}}
+@media (max-height:460px){.rc-all{gap:3px;padding:4px}.rc-all b{display:none}.rc-all button{font-size:11px;height:26px;border-radius:8px}.rc-all{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:700px){.rc-all b{display:none}.rc-all button{height:30px}}
+@media (max-height:460px){.rc-all button{height:26px}}
 </style><style id="vpick-css">/* 98-88차 — 탈것 고르기 공용 */
 .arc-over.vp-on{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;justify-content:stretch}
 .vp{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -1722,7 +1727,7 @@ style="display:none;">🔀 순서 정하기</button>
 </div>
 <div class="rules-block" data-rules="racing">
 <ul>
-<li>🚗🤖 먼저 <strong>차나 로봇</strong>을 골라요. 차 9가지와 로봇 2가지(하하 로봇 · 쿵쿵 메카)를 한 줄에서 ◀ ▶ 로 바꾸고, 경주 · 드라이브 · 별 찾기 <strong>모두 같은 탈것</strong>으로 해요. 색은 8가지, 탈것마다 <strong>최고 속도 · 가속 · 코너링 · 튼튼함</strong>이 달라요. 고른 것은 사람마다 기억해요.</li>
+<li>🚗🤖 먼저 <strong>차나 로봇</strong>을 골라요. 차 9가지와 로봇 2가지(하하 로봇 · 쿵쿵 메카)를 첫 화면에서 모두 보고 골라요. 그다음 게임 방식을 정하고, 경주 · 드라이브 · 별 찾기 <strong>모두 같은 탈것</strong>으로 해요. 색은 8가지, 탈것마다 <strong>최고 속도 · 가속 · 코너링 · 튼튼함</strong>이 달라요. 고른 것은 사람마다 기억해요.</li>
 <li>🏎️ 가족 5명(나 + 다른 가족 + 손님)이 카트를 타고 <strong>3바퀴</strong> 경주해요. 카트는 <strong>저절로 달려요</strong>.</li>
 <li>화면 <strong>왼쪽 / 오른쪽을 누르고 있으면</strong> 그쪽으로 꺾어요(◀ ▶ 단추도 돼요). 커브에서는 바깥으로 밀리니 미리 꺾어요. <strong>내리막은 빠르고</strong> 오르막과 풀밭은 느려져요.</li>
 <li>⭕ <strong>링</strong>을 지나면 빨라지고 <strong>5개 연속</strong>이면 크게 부스트! 황금 링은 더 세요.</li>
@@ -9100,19 +9105,25 @@ const Racing3D=(function(){
   function run(){ const my = ++gen; if(loop) loop.stop(); acc = 0; let av = 16; loop = arcLoop(dt=>{ if(my !== gen) return; acc += dt; let n = 0; while(acc >= STEP && n++ < 4){ acc -= STEP; update(STEP); if(my !== gen) return; } if(acc > STEP * 4) acc = 0; draw(); if(dt > 0){ av += (dt * 1000 - av) * .04; if(av > 27 && (scale > .8 || quality) && (slowN += av > 45 ? 3 : 1) > 50){ if(scale <= 1.05 && quality) quality--; else scale = Math.max(.8, scale - .25); perfSave(); slowN = 0; av = 16; } else if(av < 22) slowN = 0; } }); }
   function reset(){ build(); arcEnsureWho(); if(loop){ loop.stop(); loop = null; } gen++; showGarage(); }
   // 차 고르기: 들어올 때마다 먼저 보여 줌(마지막에 고른 차가 그대로 나옴)
+  // 1단계: 차와 로봇 11종을 한눈에 보고 바로 고르는 줄
+  const allCur = ()=>ui.over.querySelectorAll('.rc-all button').forEach(b=>b.classList.toggle('cur', b.dataset.d === P.car.d));
+  function allRow(){
+    const v = ui.over.querySelector('.vp-view'), w = arcEl('div', 'rc-vl'), a = arcEl('div', 'rc-all'); v.parentNode.insertBefore(w, v); w.appendChild(a); w.appendChild(v); a.innerHTML = '<b>탈것을 골라요</b>';
+    RIDES.slice().sort((p, q)=>(p.robot ? 1 : 0) - (q.robot ? 1 : 0)).forEach(c=>{ const b = arcEl('button', c.robot ? 'bot' : '', (c.robot ? '🤖 ' : '') + c.name.split(' ').pop()); b.type = 'button'; b.dataset.d = c.id; b.setAttribute('aria-label', c.name); b.addEventListener('click', e=>{ e.stopPropagation(); const k = d=>RIDES.findIndex(q=>q.id === d), m = k(c.id) - k(P.car.d); if(m){ vpG.move(m); arcSfx('key'); } }); a.appendChild(b); }); allCur();
+  }
   function showGarage(){
-    if(!glInit()){ showSelect(); return; } if(loop){ loop.stop(); loop = null; } gen++; phase = 'garage'; arcPlaying(ui, false); if(!free && !unlocked(arcWho, cur)) cur = 0; setup(cur); if(drive){ const g = T.grounds[0]; F.p = gp(g.a - 6, g.b, .26); F.yaw = 2.4; } modeUI(); vpA = null;
-    vpG = VPick.show(ui, { ok:'이걸로 하기', labels:CAR_LAB, items:RIDES, sel:carSel(), onChange:s=>{ carSet(s); carTidy(); }, onOk:s=>{ VPick.save(carKey(), arcWho, s); arcSfx('key'); showSelect(); } }); paintSide(); run();
+    if(!glInit()){ showSelect(); return; } if(loop){ loop.stop(); loop = null; } gen++; phase = 'garage'; arcPlaying(ui, false); if(!free && !unlocked(arcWho, cur)) cur = 0; setup(cur); if(drive){ const g = T.grounds[0]; F.p = gp(g.a - 6, g.b, .26); F.yaw = 2.4; } else if(!free) P.s += 60; modeUI(); vpA = null;   // 출발 문 기둥에 가리지 않는 자리
+   
+    vpG = VPick.show(ui, { ok:'이걸로 하기 · 다음 ▶', labels:CAR_LAB, items:RIDES, sel:carSel(), onChange:s=>{ carSet(s); carTidy(); allCur(); }, onOk:s=>{ VPick.save(carKey(), arcWho, s); arcSfx('key'); showSelect(); } }); allRow(); paintSide(); run();
   }
   function showSelect(){
     VPick.hide(ui); if(loop){ loop.stop(); loop = null; } gen++; phase = 'select'; arcPlaying(ui, false); if(!free && !unlocked(arcWho, cur)) cur = 0; setup(cur); modeUI();
-    const pr = progOf(arcWho); let g = '<div class="air-mode"><button type="button" data-f="0"' + (free ? '' : ' class="cur"') + '>🏁 경주</button><button type="button" data-f="2"' + (drive ? ' class="cur"' : '') + '>🚕 드라이브</button><button type="button" data-f="1"' + (free && !drive ? ' class="cur"' : '') + '>⭐ 별 찾기</button></div><div class="vp-mine rc-ride"><button type="button" data-m="-1" aria-label="이전 탈것">◀</button><button type="button" class="rc-rn"></button><button type="button" data-m="1" aria-label="다음 탈것">▶</button></div><div class="rc-courses">';
+    const pr = progOf(arcWho); let g = '<div class="air-mode"><button type="button" data-f="0"' + (free ? '' : ' class="cur"') + '>🏁 경주</button><button type="button" data-f="2"' + (drive ? ' class="cur"' : '') + '>🚕 드라이브</button><button type="button" data-f="1"' + (free && !drive ? ' class="cur"' : '') + '>⭐ 별 찾기</button></div><button type="button" class="vp-mine rc-rn"></button><div class="rc-courses">';
     if(drive) WXS.forEach((w, i)=>{ g += '<button type="button" data-i="' + i + '"' + (i === wx ? ' class="cur"' : '') + '><span class="ico">' + w.ico + '</span><b>' + w.name + '</b><small>' + w.sub + '</small></button>'; });
     else COURSES.forEach((co, i)=>{ const ok = free || unlocked(arcWho, i), b = arcBest('racing', sub(i), arcWho), st = pr[i] | 0; g += '<button type="button" data-i="' + i + '"' + (ok ? '' : ' disabled') + (i === cur && ok ? ' class="cur"' : '') + '><span class="ico">' + (ok ? co.ico : '🔒') + '</span><b>' + (i + 1) + '. ' + co.name + '</b><small>' + (!ok ? '앞 코스 3등이면 열려요' : free ? '별 30개 · ⏱ ' + fmt(b) : (st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆') + ' · 🏁 ' + fmt(b)) + '</small></button>'; }); g += '</div>';
     if(!glInit()){ arcOverlay(ui, '<h3>🏎️ 하하 레이싱</h3><p class="arc-sub">이 기기에서는 새 3D 화면을 켤 수 없어요.<br><b>새로고침</b>하면 예전 화면으로 할 수 있어요.</p>', [{ label:'↺ 새로고침', fn:()=>location.reload() }]); paintSide(); return; }
     arcOverlay(ui, '<h3>🏎️ 하하 레이싱</h3><p class="arc-sub">' + (drive ? '하하 서울에서 손님 <b>' + NFARE + '명</b>을 태워 주세요. 날씨를 골라요' : free ? '경쟁 없이 부릉부릉! 숨은 <b>별 30개</b>를 찾아요' : '가족 5명이 <b>3바퀴</b> 경주! 1등 ★3 · 2등 ★2 · 3등 ★1') + '</p>' + g);
-    const rn = ui.over.querySelector('.rc-rn'), ride = ()=>{ const q = carOf(P.car.d); rn.innerHTML = '<i style="background:' + P.car.hex + '"></i>' + (q.robot ? '🤖 ' : '🚗 ') + q.name + ' <small>색·특성</small>'; }; ride(); rn.addEventListener('click', ev=>{ ev.stopPropagation(); showGarage(); });
-    ui.over.querySelectorAll('.rc-ride button[data-m]').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); const s0 = carSel(), i = RIDES.findIndex(c=>c.id === P.car.d), q = RIDES[(i + +b.dataset.m + RIDES.length) % RIDES.length], s1 = { d:q.id, c:q.def != null ? q.def : s0.c }; VPick.save(CAR_KEY, arcWho, s1); carSet(s1); carTidy(); arcSfx('key'); ride(); draw(); }));
+    const rn = ui.over.querySelector('.rc-rn'), ride = ()=>{ const q = carOf(P.car.d); rn.innerHTML = '<i style="background:' + P.car.hex + '"></i>' + (q.robot ? '🤖 ' : '🚗 ') + q.name + '<u>◀ 탈것 다시 고르기</u>'; }; ride(); rn.addEventListener('click', ev=>{ ev.stopPropagation(); showGarage(); });
     ui.over.querySelectorAll('.air-mode button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); drive = b.dataset.f === '2'; free = b.dataset.f !== '0'; showSelect(); }));
     ui.over.querySelectorAll('.rc-courses button').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); if(drive) wx = +b.dataset.i; play(+b.dataset.i); })); paintSide(); if(sceneOf === -1) setTimeout(()=>{ if(phase === 'select') draw(); }, 60); else draw();
   }
